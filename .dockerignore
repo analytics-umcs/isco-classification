@@ -1,0 +1,11 @@
+**
+!app.py
+!requirements.txt
+!ess_var_metadata_pl_respondent.json
+!ess_var_metadata_pl_partner.json
+!.streamlit/
+!.streamlit/config.toml
+!assets/
+!assets/**
+!isco_embeddings/
+!isco_embeddings/**
