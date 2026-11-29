@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    ports:
+      - "127.0.0.1:${APP_PORT:-8501}:8501"
+    volumes:
+      - app-data:/app/data
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ollama show qwen3-embedding:8b >/dev/null 2>&1 ||
+          ollama pull qwen3-embedding:8b
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+volumes:
+  app-data:
+  ollama-models:
